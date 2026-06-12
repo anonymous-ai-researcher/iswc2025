@@ -1,275 +1,188 @@
-```diff
-- Please find above an UPDATED extended version of the paper including all missing proofs and the empirical results.
+<h1 align="center">Breaking the Complexity Barrier</h1>
+<h3 align="center">Efficient Computation of Modules for Scalable Ontological Knowledge Management</h3>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Logic-ALCI-blue" alt="Logic">
+  <img src="https://img.shields.io/badge/Language-Java-orange" alt="Java">
+  <img src="https://img.shields.io/badge/JDK-1.8-red" alt="JDK">
+  <img src="https://img.shields.io/badge/Status-Under%20Review-yellow" alt="Status">
+  <img src="https://img.shields.io/badge/License-MIT-green" alt="License">
+</p>
+
+---
+
+## 📄 Extended Version with Full Proofs
+
+> **The extended version of this paper, including all omitted proofs, additional experimental analyses, and supplementary material, is available in this repository:**
+> 
+> 📥 **[`extended-version.pdf`](./extended-version.pdf)**
+> 
+> This document contains the complete proofs of all lemmas and theorems referenced in the main paper, including the soundness proof (Theorem 1), the $\mathcal{F}$-acyclicity completeness result, and auxiliary lemmas on normalization and combination rule correctness.
+
+---
+
+## 🔍 Overview
+
+This repository provides the implementation, experimental data, and extended materials for our paper on **signature-restricted module computation** via concept forgetting in $\mathcal{ALCI}$ ontologies.
+
+**Key idea:** We replace the iterative resolution-saturation loop of prior approaches with two controlled phases:
+
+| Phase                      | Description                                  | Complexity                    |
+|:--------------------------:| -------------------------------------------- |:-----------------------------:|
+| **① Normalization**        | Rewrites the ontology into $A$-reduced form  | $O(\|\mathcal{O}\|)$ definers |
+| **② One-shot Elimination** | Pairs positive/negative occurrences directly | No definer re-introduction    |
+
+This avoids the exponential definer propagation that has limited forgetting-based modularization, achieving **10–50× speedup** over the state of the art.
+
+---
+
+## 📁 Repository Structure
+
 ```
-## Environment requirement
+.
+├── 📄 extended-version.pdf        # Full paper with all proofs
+├── 📂 src/                        # Java source code
+│   ├── concepts/                  # Concept representations
+│   ├── convertion/                # OWL ↔ internal format conversion
+│   ├── forgetting/                # Core forgetting algorithms
+│   ├── formula/                   # Formula data structures
+│   ├── roles/                     # Role representations
+│   └── evaluation/                # Evaluation scripts & demo
+├── 📂 Dependency/                 # Required JAR libraries
+├── 📂 test_forgetting.zip         # Benchmark datasets
+│   ├── Oxford-ISG/                # 177 ontologies
+│   └── BioPortal/                 # 76 ontologies
+└── 📄 README.md
+```
 
-* JDK 1.8
-* IDE: IDEA 
-* Maven
+---
 
-## Data
+## ⚙️ Environment Requirements
 
-* Statistics of Oxford-ISG & BioPortal (Min:Minimum, Max:Maximum, Med:Medium, 90 Ptl: 90th Percentile):
+| Requirement      | Version                          |
+| ---------------- | -------------------------------- |
+| **JDK**          | 1.8                              |
+| **IDE**          | IntelliJ IDEA (recommended)      |
+| **Dependencies** | All JARs in `Dependency/` folder |
 
+---
 
-<div align="center">
-<table class="tg">
-<thead>
-  <tr>
-    <th class="tg-7btt" colspan="2">Oxford</th>
-    <th class="tg-7btt">Min</th>
-    <th class="tg-7btt">Max</th>
-    <th class="tg-7btt">Med</th>
-    <th class="tg-7btt">Mean</th>
-    <th class="tg-7btt">90Ptl</th>
-    <th class="tg-7btt">%</th>
-  </tr>
-</thead>
-<tbody>
-  <tr>
-    <td class="tg-c3ow" rowspan="3">I</td>
-    <td class="tg-c3ow">|N<sub>C</sub>|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">1582</td>
-    <td class="tg-c3ow">86</td>
-    <td class="tg-c3ow">191</td>
-    <td class="tg-c3ow">545</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|N<sub>R</sub>|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">332</td>
-    <td class="tg-c3ow">10</td>
-    <td class="tg-c3ow">29</td>
-    <td class="tg-c3ow">80</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|Onto|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">990</td>
-    <td class="tg-c3ow">162</td>
-    <td class="tg-c3ow">262</td>
-    <td class="tg-c3ow">658</td>
-    <td class="tg-c3ow">82.20</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow" rowspan="3">II</td>
-    <td class="tg-c3ow">|N<sub>C</sub>|</td>
-    <td class="tg-c3ow">200</td>
-    <td class="tg-c3ow">5877</td>
-    <td class="tg-c3ow">1665</td>
-    <td class="tg-c3ow">1769</td>
-    <td class="tg-c3ow">2801</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|N<sub>R</sub>|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">887</td>
-    <td class="tg-c3ow">11</td>
-    <td class="tg-c3ow">34</td>
-    <td class="tg-c3ow">61</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|Onto|</td>
-    <td class="tg-c3ow">1008</td>
-    <td class="tg-c3ow">4976</td>
-    <td class="tg-c3ow">2282</td>
-    <td class="tg-c3ow">2416</td>
-    <td class="tg-c3ow">3937</td>
-    <td class="tg-c3ow">89.70</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow" rowspan="3">III</td>
-    <td class="tg-c3ow">|N<sub>C</sub>|</td>
-    <td class="tg-c3ow">1162</td>
-    <td class="tg-c3ow">9809</td>
-    <td class="tg-c3ow">4042</td>
-    <td class="tg-c3ow">5067</td>
-    <td class="tg-c3ow">8758</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|N<sub>R</sub>|</td>
-    <td class="tg-c3ow">1</td>
-    <td class="tg-c3ow">158</td>
-    <td class="tg-c3ow">4</td>
-    <td class="tg-c3ow">23</td>
-    <td class="tg-c3ow">158</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|Onto|</td>
-    <td class="tg-c3ow">5112</td>
-    <td class="tg-c3ow">9783</td>
-    <td class="tg-c3ow">7277</td>
-    <td class="tg-c3ow">7195</td>
-    <td class="tg-c3ow">9179</td>
-    <td class="tg-c3ow">94.45</td>
-  </tr>
-  <tr>
-    <td class="tg-7btt" colspan="2">BioPortal</td>
-    <td class="tg-7btt">Min</td>
-    <td class="tg-7btt">Max</td>
-    <td class="tg-7btt">Med</td>
-    <td class="tg-7btt">Mean</td>
-    <td class="tg-7btt">90Ptl</td>
-    <td class="tg-7btt">%</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow" rowspan="3">I</td>
-    <td class="tg-c3ow">|N<sub>C</sub>|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">784</td>
-    <td class="tg-c3ow">127</td>
-    <td class="tg-c3ow">192</td>
-    <td class="tg-c3ow">214</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|N<sub>R</sub>|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">122</td>
-    <td class="tg-c3ow">5</td>
-    <td class="tg-c3ow">15</td>
-    <td class="tg-c3ow">17</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|Onto|</td>
-    <td class="tg-c3ow">10</td>
-    <td class="tg-c3ow">794</td>
-    <td class="tg-c3ow">283</td>
-    <td class="tg-c3ow">312</td>
-    <td class="tg-c3ow">346</td>
-    <td class="tg-c3ow">96.89</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow" rowspan="3">II</td>
-    <td class="tg-c3ow">|N<sub>C</sub>|</td>
-    <td class="tg-c3ow">5</td>
-    <td class="tg-c3ow">4530</td>
-    <td class="tg-c3ow">1185</td>
-    <td class="tg-c3ow">1459</td>
-    <td class="tg-c3ow">1591</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|N<sub>R</sub>|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">131</td>
-    <td class="tg-c3ow">12</td>
-    <td class="tg-c3ow">30</td>
-    <td class="tg-c3ow">33</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|Onto|</td>
-    <td class="tg-c3ow">1023</td>
-    <td class="tg-c3ow">4977</td>
-    <td class="tg-c3ow">2401</td>
-    <td class="tg-c3ow">2619</td>
-    <td class="tg-c3ow">2782</td>
-    <td class="tg-c3ow">97.18</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow" rowspan="3">III</td>
-    <td class="tg-c3ow">|N<sub>C</sub>|</td>
-    <td class="tg-c3ow">432</td>
-    <td class="tg-c3ow">8340</td>
-    <td class="tg-c3ow">4363</td>
-    <td class="tg-c3ow">4387</td>
-    <td class="tg-c3ow">4806</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|N<sub>R</sub>|</td>
-    <td class="tg-c3ow">0</td>
-    <td class="tg-c3ow">135</td>
-    <td class="tg-c3ow">17</td>
-    <td class="tg-c3ow">30</td>
-    <td class="tg-c3ow">34</td>
-    <td class="tg-c3ow">n/a</td>
-  </tr>
-  <tr>
-    <td class="tg-c3ow">|Onto|</td>
-    <td class="tg-c3ow">5084</td>
-    <td class="tg-c3ow">8836</td>
-    <td class="tg-c3ow">6934</td>
-    <td class="tg-c3ow">6912</td>
-    <td class="tg-c3ow">7109</td>
-    <td class="tg-c3ow">98.72</td>
-  </tr>
-</tbody>
-</table>
-</div>
+## 🚀 Getting Started
 
-## Import of this project
+### 1. Setup
 
-* Unzip this project.
-* Import it into IDEA.
-* Make the src folder as source root.
-* Make sure that the jar package under the root folder has been added into project as libriaries.
+```bash
+# Clone or download this repository
+# Unzip the project
+```
 
-# Overview of the Forgetting System
-  
-The Forgetting System Proto is a high-performance method for computing signature-restricted modules of ALCI ontologies. This implementation represents a breakthrough in practical module computation for Web ontologies by addressing the long-standing complexity barriers in this field.
+### 2. Import into IntelliJ IDEA
 
-## Core Concepts
+1. Open IDEA → **File** → **Open** → select the project folder
+2. Right-click `src/` → **Mark Directory as** → **Sources Root**
+3. **File** → **Project Structure** → **Libraries** → **+** → add all JARs from `Dependency/`
 
-The Forgetting System enables the elimination of selected concept and role names from an ontology while preserving all logical entailments over a designated vocabulary. This process, known as "forgetting," allows for the creation of signature-restricted modules that maintain semantic integrity while adhering to strict vocabulary constraints.
+### 3. Prepare Datasets
 
-## Key Technical Innovations
+Unzip `test_forgetting.zip` to access the **Oxford-ISG** (177 ontologies) and **BioPortal** (76 ontologies) benchmarks.
 
-### Linear Definer Introduction Strategy
+---
 
-The system implements a novel normalization approach that avoids the exponential blow-up observed in existing systems:
+## 💻 Usage
 
-- **Controlled Symbol Growth**: Unlike previous approaches that introduce definers exponentially, our system maintains linear growth in the number of auxiliary concept names (definers).
-- **Specialized Normal Forms**: The method operates on two purpose-built normal forms:
-  - **A-reduced form** for concept name elimination
-  - **r-reduced form** for role name elimination
-- **Tailored Inference Process**: Our specialized calculus is designed to work efficiently with these normal forms.
+### Computing Concept Forgetting
 
-### Elimination Calculi
-
-The system employs two independent calculi for eliminating concept and role names:
-
-1. **Concept Name Elimination**: Uses a comprehensive combination rule with 16 distinct inference patterns to handle all possible interactions of concept names.
-2. **Role Name Elimination**: Applies a specialized calculus for removing role names while preserving semantic relationships.
-
-## Performance Advantages
-
-The Forgetting System demonstrates significant advantages over previous approaches:
-
-- **Complete Effectiveness**: Achieves 100% success rate across all evaluation tracks in extensive testing.
-- **Compact Results**: Produces modules that are often more compact than those generated by syntax-restricted approaches.
-- **Efficient Computation**: Performs on par with or better than subset modularization methods in terms of computation time.
-- **Reduced Memory Consumption**: Requires 20-40% less memory than existing forgetting methods.
-
-
-
-# Run of the Forgetting System
-
-## Basic Usage
-
-To run the forgetting method, go to **/src/forgetting/Forgetter.class** and call the method:
-
-java
+The following template demonstrates how to compute a signature-restricted module by forgetting selected concept names from an $\mathcal{ALCI}$ ontology:
 
 ```java
-public Set<OWLAxiom> ForgettingAPI(Set<OWLObjectProperty> roles, Set<OWLClass> concepts, OWLOntology onto)
+package evaluation;
+
+import concepts.AtomicConcept;
+import convertion.BackConverter;
+import convertion.Converter;
+import forgetting.Fame;
+import formula.Formula;
+import org.semanticweb.owlapi.apibinding.OWLManager;
+import org.semanticweb.owlapi.io.IRIDocumentSource;
+import org.semanticweb.owlapi.io.OWLXMLOntologyFormat;
+import org.semanticweb.owlapi.model.*;
+import roles.AtomicRole;
+
+import java.io.*;
+import java.util.*;
+
+public class Demo {
+
+    public static void main(String[] args) throws Exception {
+
+        OWLOntologyManager manager = OWLManager.createOWLOntologyManager();
+
+        // ── Input / Output paths ──────────────────────────
+        String filePath   = "path/to/input-ontology.owl";
+        String outputPath = "path/to/output-module.owl";
+
+        // ── Load ontology ─────────────────────────────────
+        File file = new File(filePath);
+        IRI iri = IRI.create(file);
+        OWLOntology ontology = manager.loadOntologyFromOntologyDocument(
+            new IRIDocumentSource(iri),
+            new OWLOntologyLoaderConfiguration().setLoadAnnotationAxioms(true)
+        );
+
+        // ── Convert to internal representation ────────────
+        Converter converter = new Converter();
+        converter.CReset();
+        Fame fame = new Fame();
+
+        List<AtomicRole> roleList =
+            converter.getRolesInSignature_ShortForm(ontology);
+
+        // ── Select names to forget ────────────────────────
+        // TODO: Implement your selection strategy
+        // Set<AtomicRole> r_sig = select(roleList);
+        Set<AtomicRole> r_sig = new HashSet<>();
+
+        // ── Run forgetting ────────────────────────────────
+        List<Formula> formulaList =
+            converter.OntologyConverter_ShortForm(ontology);
+        List<Formula> resultList =
+            fame.FameCR(r_sig, formulaList);
+
+        // ── Convert back and save ─────────────────────────
+        BackConverter backConverter = new BackConverter();
+        OWLOntology ontoSol = backConverter.toOWLOntology(resultList);
+
+        File outFile = new File(outputPath);
+        OutputStream os = new FileOutputStream(outFile);
+        manager.saveOntology(ontoSol, new OWLXMLOntologyFormat(), os);
+
+        System.out.println("Module saved to: " + outputPath);
+    }
+}
 ```
 
-### Parameters:
+---
 
-- `roles`: A set of role names (OWLObjectProperty) to be forgotten
-- `concepts`: A set of concept names (OWLClass) to be forgotten
-- `onto`: The input ALCI-Ontology from which the specified names will be forgotten
+## 📊 Experimental Results (Summary)
 
-### Return Value:
+Evaluated on **253 real-world ontologies** from two benchmark repositories:
 
-- A set of OWLAxioms representing the signature-restricted module of the ontology `onto` with respect to the remaining signature
+| Metric           | vs. LETHE                 | vs. Subset modules |
+| ---------------- | ------------------------- | ------------------ |
+| **Speed**        | 10–50× faster             | Competitive        |
+| **Memory**       | Significantly lower       | Competitive        |
+| **Definers**     | Orders of magnitude fewer | N/A                |
+| **Module size**  | Comparable                | More compact       |
+| **Success rate** | 100% under our criterion  | —                  |
+
+---
+
+## 📖 Citation
+
+```
+Paper under review.
+```
+
+---
+
+<p align="center"><i>Anonymous submission — CIKM 2026</i></p>

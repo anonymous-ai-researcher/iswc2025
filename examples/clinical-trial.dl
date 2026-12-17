@@ -1,0 +1,5 @@
+Trial <= some enrols.Treated
+Trial <= some enrols.(not Treated)
+Treated <= Monitored
+Treated <= some receives.Drug
+ObservationalStudy <= all enrols.(not Treated)

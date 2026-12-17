@@ -1,0 +1,3 @@
+C <= some r.(A and some s.A)
+A <= E
+B <= all r.not A

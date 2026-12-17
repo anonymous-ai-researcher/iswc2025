@@ -1,0 +1,3 @@
+C <= some r.B
+B <= some s.(A and D)
+A <= E
